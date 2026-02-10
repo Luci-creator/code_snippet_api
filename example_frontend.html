@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Snippet API - Demo Frontend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .auth-section, .snippet-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .snippet-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .snippet-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .snippet-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            font-size: 12px;
+            color: #666;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .snippet-code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input, .filter-bar select {
+            flex: 1;
+            min-width: 150px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Code Snippet API Demo</h1>
+            <p>A simple frontend demonstration of the Code Snippet API</p>
+        </div>
+
+        <div id="statusMessage"></div>
+
+        <!-- Authentication Section -->
+        <div class="auth-section" id="authSection">
+            <h2>🔐 Authentication</h2>
+            <div class="grid">
+                <div>
+                    <h3>Register</h3>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="regUsername" placeholder="Enter username">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="regEmail" placeholder="Enter email">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="regPassword" placeholder="Enter password">
+                    </div>
+                    <button onclick="register()">Register</button>
+                </div>
+                <div>
+                    <h3>Login</h3>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="loginUsername" placeholder="Enter username">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter password">
+                    </div>
+                    <button onclick="login()">Login</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snippet Management Section -->
+        <div class="snippet-section hidden" id="snippetSection">
+            <h2>✨ Create New Snippet</h2>
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="snippetTitle" placeholder="Enter snippet title">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <input type="text" id="snippetDescription" placeholder="Enter description">
+            </div>
+            <div class="form-group">
+                <label>Code</label>
+                <textarea id="snippetCode" placeholder="Paste your code here"></textarea>
+            </div>
+            <div class="grid">
+                <div class="form-group">
+                    <label>Language</label>
+                    <select id="snippetLanguage">
+                        <option value="Python">Python</option>
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="Java">Java</option>
+                        <option value="C++">C++</option>
+                        <option value="Ruby">Ruby</option>
+                        <option value="Go">Go</option>
+                        <option value="Rust">Rust</option>
+                        <option value="SQL">SQL</option>
+                        <option value="HTML">HTML</option>
+                        <option value="CSS">CSS</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Framework (Optional)</label>
+                    <input type="text" id="snippetFramework" placeholder="e.g., React, Django">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Tags (comma-separated)</label>
+                <input type="text" id="snippetTags" placeholder="e.g., algorithm, sorting, beginner">
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="snippetPrivate"> Make this snippet private
+                </label>
+            </div>
+            <button onclick="createSnippet()">Create Snippet</button>
+        </div>
+
+        <!-- Snippets List Section -->
+        <div class="snippet-section hidden" id="snippetsListSection">
+            <h2>📚 Browse Snippets</h2>
+            <div class="filter-bar">
+                <input type="text" id="searchQuery" placeholder="Search snippets...">
+                <select id="filterLanguage">
+                    <option value="">All Languages</option>
+                    <option value="Python">Python</option>
+                    <option value="JavaScript">JavaScript</option>
+                    <option value="Java">Java</option>
+                </select>
+                <input type="text" id="filterTags" placeholder="Filter by tags">
+                <button onclick="searchSnippets()">Search</button>
+                <button onclick="loadSnippets()">Refresh</button>
+            </div>
+            <div id="snippetsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let authToken = null;
+
+        function showStatus(message, isError = false) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.className = `status ${isError ? 'error' : 'success'}`;
+            statusDiv.textContent = message;
+            statusDiv.classList.remove('hidden');
+            setTimeout(() => statusDiv.classList.add('hidden'), 5000);
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.access_token;
+                    showStatus(`Welcome, ${data.user.username}! You're now registered and logged in.`);
+                    showAuthenticatedUI();
+                    loadSnippets();
+                } else {
+                    showStatus(data.error || 'Registration failed', true);
+                }
+            } catch (error) {
+                showStatus('Connection error. Make sure the API is running!', true);
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.access_token;
+                    showStatus(`Welcome back, ${data.user.username}!`);
+                    showAuthenticatedUI();
+                    loadSnippets();
+                } else {
+                    showStatus(data.error || 'Login failed', true);
+                }
+            } catch (error) {
+                showStatus('Connection error. Make sure the API is running!', true);
+            }
+        }
+
+        function showAuthenticatedUI() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('snippetSection').classList.remove('hidden');
+            document.getElementById('snippetsListSection').classList.remove('hidden');
+        }
+
+        async function createSnippet() {
+            const snippet = {
+                title: document.getElementById('snippetTitle').value,
+                description: document.getElementById('snippetDescription').value,
+                code: document.getElementById('snippetCode').value,
+                language: document.getElementById('snippetLanguage').value,
+                framework: document.getElementById('snippetFramework').value || null,
+                tags: document.getElementById('snippetTags').value.split(',').map(t => t.trim()).filter(t => t),
+                is_private: document.getElementById('snippetPrivate').checked
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/snippets`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(snippet)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showStatus('Snippet created successfully!');
+                    document.getElementById('snippetTitle').value = '';
+                    document.getElementById('snippetDescription').value = '';
+                    document.getElementById('snippetCode').value = '';
+                    document.getElementById('snippetTags').value = '';
+                    document.getElementById('snippetFramework').value = '';
+                    loadSnippets();
+                } else {
+                    showStatus(data.error || 'Failed to create snippet', true);
+                }
+            } catch (error) {
+                showStatus('Connection error!', true);
+            }
+        }
+
+        async function loadSnippets() {
+            try {
+                const response = await fetch(`${API_BASE}/snippets`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    displaySnippets(data.snippets);
+                }
+            } catch (error) {
+                showStatus('Failed to load snippets', true);
+            }
+        }
+
+        async function searchSnippets() {
+            const search = document.getElementById('searchQuery').value;
+            const language = document.getElementById('filterLanguage').value;
+            const tags = document.getElementById('filterTags').value;
+
+            let url = `${API_BASE}/snippets?`;
+            if (search) url += `search=${encodeURIComponent(search)}&`;
+            if (language) url += `language=${encodeURIComponent(language)}&`;
+            if (tags) url += `tags=${encodeURIComponent(tags)}&`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (response.ok) {
+                    displaySnippets(data.snippets);
+                    showStatus(`Found ${data.total} snippets`);
+                }
+            } catch (error) {
+                showStatus('Search failed', true);
+            }
+        }
+
+        function displaySnippets(snippets) {
+            const container = document.getElementById('snippetsList');
+            
+            if (snippets.length === 0) {
+                container.innerHTML = '<p>No snippets found. Create your first one above!</p>';
+                return;
+            }
+
+            container.innerHTML = snippets.map(snippet => `
+                <div class="snippet-card">
+                    <div class="snippet-title">${escapeHtml(snippet.title)}</div>
+                    <div class="snippet-meta">
+                        <span class="meta-item">📝 ${snippet.language}</span>
+                        ${snippet.framework ? `<span class="meta-item">🛠️ ${snippet.framework}</span>` : ''}
+                        <span class="meta-item">👤 ${snippet.author}</span>
+                        ${snippet.rating ? `<span class="meta-item">⭐ ${snippet.rating}/5</span>` : ''}
+                        <span class="meta-item">💬 ${snippet.total_comments} comments</span>
+                    </div>
+                    <p>${escapeHtml(snippet.description)}</p>
+                    <div>
+                        ${snippet.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
+                    </div>
+                    <div class="snippet-code">${escapeHtml(snippet.code)}</div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Load snippets on page load
+        window.addEventListener('load', () => {
+            loadSnippets();
+        });
+    </script>
+</body>
+</html>
